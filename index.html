@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>دفتر پرامپت</title>
+<style>
+:root{--bg:#0f1117;--card:#1a1d27;--card2:#232736;--tx:#eef0f6;--mut:#8b90a3;--ac:#7c5cff;--ac2:#5b8cff;--bd:#2c3144;--red:#ff5c7a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:Tahoma,"Vazirmatn",system-ui,sans-serif}
+body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px 14px 8px;border-bottom:1px solid var(--bd)}
+h1{margin:0 0 10px;font-size:20px}
+input,textarea,select{width:100%;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:12px;padding:12px;font:inherit;outline:none}
+input:focus,textarea:focus{border-color:var(--ac)}
+textarea{min-height:140px;resize:vertical;line-height:1.7}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px}
+.chip{flex:none;padding:6px 14px;border-radius:20px;background:var(--card);border:1px solid var(--bd);color:var(--mut);font-size:13px}
+.chip.on{background:var(--ac);border-color:var(--ac);color:#fff}
+main{padding:14px;padding-bottom:100px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;margin-bottom:14px;overflow:hidden}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:#000;direction:ltr}
+.pair div{position:relative;aspect-ratio:1;background:var(--card2)}
+.pair img{width:100%;height:100%;object-fit:cover;display:block}
+.tag{position:absolute;top:6px;left:6px;background:#000a;color:#fff;font-size:11px;padding:2px 8px;border-radius:10px}
+.empty-img{display:flex;align-items:center;justify-content:center;height:100%;color:var(--mut);font-size:12px}
+.info{padding:12px 14px}
+.info b{font-size:16px}
+.info p{margin:6px 0 0;color:var(--mut);font-size:13px;line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cat{display:inline-block;margin-top:8px;font-size:11px;color:var(--ac2);background:#5b8cff22;padding:2px 10px;border-radius:10px}
+.fab{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));left:20px;width:58px;height:58px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;font-size:30px;box-shadow:0 6px 20px #7c5cff66}
+.view{display:none;position:fixed;inset:0;background:var(--bg);overflow-y:auto;z-index:10;padding:calc(14px + env(safe-area-inset-top)) 14px 40px}
+.view.on{display:block}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.btn{border:0;border-radius:12px;padding:12px 18px;background:var(--ac);color:#fff;font:inherit;font-weight:bold}
+.btn.sec{background:var(--card2);color:var(--tx)}
+.btn.del{background:#ff5c7a22;color:var(--red)}
+.row{display:flex;gap:10px;margin:12px 0}
+.row>*{flex:1}
+label{display:block;margin:14px 0 6px;color:var(--mut);font-size:13px}
+.pick{border:2px dashed var(--bd);border-radius:14px;aspect-ratio:1;display:flex;align-items:center;justify-content:center;color:var(--mut);overflow:hidden;text-align:center;font-size:13px;position:relative}
+.pick img{width:100%;height:100%;object-fit:cover}
+.cmp{position:relative;width:100%;aspect-ratio:1;overflow:hidden;border-radius:14px;background:var(--card2);direction:ltr;touch-action:pan-y;user-select:none}
+.cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.cmp .top-img{clip-path:inset(0 50% 0 0)}
+.bar{position:absolute;top:0;bottom:0;left:50%;width:3px;background:#fff;box-shadow:0 0 8px #000}
+.bar::after{content:"⇆";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:36px;height:36px;border-radius:50%;background:#fff;color:#000;display:flex;align-items:center;justify-content:center;font-size:18px}
+.ptext{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;white-space:pre-wrap;line-height:1.8;font-size:14px;direction:auto;unicode-bidi:plaintext}
+.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#fff;color:#000;padding:10px 20px;border-radius:20px;font-size:14px;opacity:0;transition:.3s;pointer-events:none;z-index:50}
+.toast.on{opacity:1}
+.none{text-align:center;color:var(--mut);margin-top:60px;line-height:2}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎨 دفتر پرامپت</h1>
+  <input id="q" placeholder="جستجو در عنوان، پرامپت، دسته…">
+  <div class="chips" id="chips"></div>
+</header>
+<main id="list"></main>
+<button class="fab" onclick="openForm()">＋</button>
+
+<!-- Form -->
+<div class="view" id="form">
+  <div class="top"><b id="ftitle">پرامپت جدید</b><button class="btn sec" onclick="closeV('form')">بستن</button></div>
+  <label>عنوان</label><input id="f_title" placeholder="مثلاً: تبدیل به کلی‌رندر">
+  <label>دسته‌بندی</label><input id="f_cat" placeholder="مثلاً: 3D، پرتره، لوگو" list="cats">
+  <datalist id="cats"></datalist>
+  <label>متن پرامپت</label><textarea id="f_prompt" placeholder="پرامپت را اینجا بنویس یا پیست کن"></textarea>
+  <div class="row">
+    <div><label>عکس قبل</label><div class="pick" id="p_before" onclick="pick('before')">انتخاب عکس</div></div>
+    <div><label>عکس بعد</label><div class="pick" id="p_after" onclick="pick('after')">انتخاب عکس</div></div>
+  </div>
+  <label>یادداشت (اختیاری)</label><textarea id="f_note" style="min-height:70px" placeholder="مدل استفاده‌شده، تنظیمات، نکات…"></textarea>
+  <div class="row"><button class="btn" onclick="save()">💾 ذخیره</button></div>
+  <input type="file" id="file" accept="image/*" hidden>
+</div>
+
+<!-- Detail -->
+<div class="view" id="detail">
+  <div class="top"><b id="d_title"></b><button class="btn sec" onclick="closeV('detail')">بستن</button></div>
+  <div id="d_cmp"></div>
+  <div id="d_cat"></div>
+  <label>پرامپت</label>
+  <div class="ptext" id="d_prompt"></div>
+  <div id="d_note"></div>
+  <div class="row">
+    <button class="btn" onclick="copyP()">📋 کپی پرامپت</button>
+    <button class="btn sec" onclick="editCur()">✏️ ویرایش</button>
+  </div>
+  <div class="row">
+    <button class="btn sec" onclick="exportAll()">⬆️ پشتیبان‌گیری</button>
+    <button class="btn sec" onclick="document.getElementById('imp').click()">⬇️ بازیابی</button>
+    <button class="btn del" onclick="delCur()">🗑 حذف</button>
+  </div>
+  <input type="file" id="imp" accept=".json,application/json" hidden>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ---------- IndexedDB ----------
+let db;
+const open = indexedDB.open('promptbook', 1);
+open.onupgradeneeded = e => e.target.result.createObjectStore('items', {keyPath:'id'});
+open.onsuccess = e => { db = e.target.result; load(); };
+open.onerror = () => toast('خطا در دیتابیس');
+const tx = m => db.transaction('items', m).objectStore('items');
+const all = () => new Promise(r => { const q = tx('readonly').getAll(); q.onsuccess = () => r(q.result); });
+const put = o => new Promise(r => { const q = tx('readwrite').put(o); q.onsuccess = r; });
+const del = id => new Promise(r => { const q = tx('readwrite').delete(id); q.onsuccess = r; });
+
+let items = [], cur = null, editing = null, imgs = {before:null, after:null}, catF = '';
+const $ = id => document.getElementById(id);
+const esc = s => (s||'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function toast(t){ const el=$('toast'); el.textContent=t; el.classList.add('on'); setTimeout(()=>el.classList.remove('on'),1800); }
+
+async function load(){ items = (await all()).sort((a,b)=>b.date-a.date); render(); }
+
+function render(){
+  const q = $('q').value.trim().toLowerCase();
+  const cats = [...new Set(items.map(i=>i.cat).filter(Boolean))];
+  $('chips').innerHTML = ['',...cats].map(c=>`<div class="chip ${c===catF?'on':''}" onclick="setCat('${esc(c).replace(/'/g,"\\'")}')">${c||'همه'}</div>`).join('');
+  $('cats').innerHTML = cats.map(c=>`<option value="${esc(c)}">`).join('');
+  const f = items.filter(i => (!catF || i.cat===catF) && (!q || (i.title+i.prompt+i.cat+i.note).toLowerCase().includes(q)));
+  $('list').innerHTML = f.length ? f.map(i=>`
+    <div class="card" onclick="show('${i.id}')">
+      <div class="pair">
+        <div>${i.before?`<img src="${i.before}">`:'<div class="empty-img">بدون عکس</div>'}<span class="tag">قبل</span></div>
+        <div>${i.after?`<img src="${i.after}">`:'<div class="empty-img">بدون عکس</div>'}<span class="tag">بعد</span></div>
+      </div>
+      <div class="info"><b>${esc(i.title)}</b><p>${esc(i.prompt)}</p>${i.cat?`<span class="cat">${esc(i.cat)}</span>`:''}</div>
+    </div>`).join('') : `<div class="none">هنوز پرامپتی ثبت نشده 📭<br>با دکمه ＋ اولین پرامپتت رو اضافه کن</div>`;
+}
+function setCat(c){ catF = c; render(); }
+$('q').oninput = render;
+
+// ---------- Form ----------
+function openForm(item){
+  editing = item || null;
+  $('ftitle').textContent = item ? 'ویرایش پرامپت' : 'پرامپت جدید';
+  $('f_title').value = item?.title || '';
+  $('f_cat').value = item?.cat || '';
+  $('f_prompt').value = item?.prompt || '';
+  $('f_note').value = item?.note || '';
+  imgs = {before:item?.before||null, after:item?.after||null};
+  setPick('before'); setPick('after');
+  $('form').classList.add('on');
+}
+function setPick(k){ $('p_'+k).innerHTML = imgs[k] ? `<img src="${imgs[k]}">` : 'انتخاب عکس'; }
+let pickKey;
+function pick(k){ pickKey = k; $('file').value=''; $('file').click(); }
+$('file').onchange = e => {
+  const f = e.target.files[0]; if(!f) return;
+  const img = new Image();
+  img.onload = () => {
+    const M = 1280, s = Math.min(1, M/Math.max(img.width, img.height));
+    const c = document.createElement('canvas');
+    c.width = img.width*s; c.height = img.height*s;
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    imgs[pickKey] = c.toDataURL('image/jpeg', 0.85);
+    setPick(pickKey);
+    URL.revokeObjectURL(img.src);
+  };
+  img.src = URL.createObjectURL(f);
+};
+async function save(){
+  const title = $('f_title').value.trim(), prompt = $('f_prompt').value.trim();
+  if(!title || !prompt){ toast('عنوان و پرامپت الزامی است'); return; }
+  const o = {
+    id: editing?.id || Date.now().toString(36)+Math.random().toString(36).slice(2,6),
+    title, prompt, cat: $('f_cat').value.trim(), note: $('f_note').value.trim(),
+    before: imgs.before, after: imgs.after, date: editing?.date || Date.now()
+  };
+  await put(o); await load(); closeV('form'); toast('ذخیره شد ✅');
+  if($('detail').classList.contains('on')) show(o.id);
+}
+function closeV(id){ $(id).classList.remove('on'); }
+
+// ---------- Detail ----------
+function show(id){
+  cur = items.find(i=>i.id===id); if(!cur) return;
+  $('d_title').textContent = cur.title;
+  $('d_prompt').textContent = cur.prompt;
+  $('d_cat').innerHTML = cur.cat ? `<span class="cat">${esc(cur.cat)}</span>` : '';
+  $('d_note').innerHTML = cur.note ? `<label>یادداشت</label><div class="ptext">${esc(cur.note)}</div>` : '';
+  $('d_cmp').innerHTML = (cur.before && cur.after)
+    ? `<div class="cmp" id="cmp"><img src="${cur.after}"><img class="top-img" src="${cur.before}"><div class="bar" id="bar"></div></div><div style="text-align:center;color:var(--mut);font-size:12px;margin-top:6px">← بکش: قبل | بعد →</div>`
+    : `<div class="pair" style="border-radius:14px;overflow:hidden"><div>${cur.before?`<img src="${cur.before}">`:'<div class="empty-img">بدون عکس</div>'}<span class="tag">قبل</span></div><div>${cur.after?`<img src="${cur.after}">`:'<div class="empty-img">بدون عکس</div>'}<span class="tag">بعد</span></div></div>`;
+  const c = $('cmp');
+  if(c){
+    const mv = x => {
+      const r = c.getBoundingClientRect();
+      let p = Math.max(0, Math.min(100, (x - r.left)/r.width*100));
+      c.querySelector('.top-img').style.clipPath = `inset(0 ${100-p}% 0 0)`;
+      $('bar').style.left = p+'%';
+    };
+    c.ontouchmove = e => mv(e.touches[0].clientX);
+    c.ontouchstart = e => mv(e.touches[0].clientX);
+    c.onmousemove = e => { if(e.buttons) mv(e.clientX); };
+    c.onmousedown = e => mv(e.clientX);
+  }
+  $('detail').classList.add('on'); $('detail').scrollTop = 0;
+}
+function copyP(){
+  const t = cur.prompt;
+  const ok = () => toast('کپی شد 📋');
+  if(navigator.clipboard) navigator.clipboard.writeText(t).then(ok).catch(fb); else fb();
+  function fb(){ const a=document.createElement('textarea'); a.value=t; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); ok(); }
+}
+function editCur(){ openForm(cur); }
+async function delCur(){
+  if(!confirm('این پرامپت حذف شود؟')) return;
+  await del(cur.id); await load(); closeV('detail'); toast('حذف شد');
+}
+
+// ---------- Backup ----------
+function exportAll(){
+  const blob = new Blob([JSON.stringify(items)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'promptbook-backup.json';
+  a.click();
+  toast('فایل پشتیبان ساخته شد');
+}
+$('imp').onchange = e => {
+  const f = e.target.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = async () => {
+    try{
+      const arr = JSON.parse(r.result);
+      for(const o of arr) if(o.id && o.title) await put(o);
+      await load(); toast('بازیابی شد ✅');
+    }catch{ toast('فایل نامعتبر است'); }
+  };
+  r.readAsText(f);
+};
+</script>
+</body>
+</html>
